@@ -1,6 +1,6 @@
 const STORAGE_KEY = 'music_playlist_tracks';
 
-// 1. Инициализация данных (пункт 7 ТЗ: данные сохраняются после перезагрузки)
+// 1. Инициализация данных 
 let tracks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
 
 function saveTracks() {
@@ -13,7 +13,7 @@ const formTitle = document.querySelector('#form-title');
 const editIdInput = document.querySelector('#edit-id');
 const trackNameInput = document.querySelector('#track-name');
 const trackArtistInput = document.querySelector('#track-artist');
-// ВАЖНО: тип number и pattern для строгой валидации (пункт ТЗ про буквы и числа)
+// ВАЖНО: тип number и pattern для строгой валидации 
 const trackDurationInput = document.querySelector('#track-duration'); 
 const trackMoodInput = document.querySelector('#track-mood');
 const submitBtn = document.querySelector('#submit-btn');
@@ -33,9 +33,8 @@ const searchInput = document.querySelector('#search-input');
 const sortSelect = document.querySelector('#sort-select');
 const favoritesFilter = document.querySelector('#favorites-filter');
 
-// ==========================================
-// ЛОГИКА ДОБАВЛЕНИЯ/РЕДАКТИРОВАНИЯ (Пункты 1, 6 ТЗ)
-// ==========================================
+// ЛОГИКА ДОБАВЛЕНИЯ/РЕДАКТИРОВАНИЯ 
+
 trackForm.addEventListener('submit', (e) => {
     e.preventDefault();
 
@@ -46,7 +45,7 @@ trackForm.addEventListener('submit', (e) => {
     const mood = trackMoodInput.value;
     const editId = editIdInput.value;
 
-    // Пункт ТЗ: Проверка на пустые поля
+    //Проверка на пустые поля
     if (!name || !artist || isNaN(durationValue) || durationValue <= 0) {
         // Используем alert для простоты, но в идеале лучше выводить ошибку под полем
         alert('Пожалуйста, заполните все поля. Длительность должна быть целым положительным числом.');
@@ -54,7 +53,7 @@ trackForm.addEventListener('submit', (e) => {
     }
 
     if (editId) {
-        // РЕДАКТИРОВАНИЕ (Пункт 6 ТЗ)
+        // РЕДАКТИРОВАНИЕ
         const index = tracks.findIndex(t => t.id === editId);
         if (index !== -1) {
             tracks[index] = { 
@@ -67,7 +66,7 @@ trackForm.addEventListener('submit', (e) => {
         }
         resetForm();
     } else {
-        // ДОБАВЛЕНИЕ (Пункт 1 ТЗ)
+        // ДОБАВЛЕНИЕ 
         const newTrack = {
             id: Date.now().toString(),
             name,
@@ -108,7 +107,7 @@ function startEdit(track) {
     trackForm.scrollIntoView({ behavior: 'smooth' });
 }
 
-// УДАЛЕНИЕ С ПОДТВЕРЖДЕНИЕМ (Пункт 6 ТЗ)
+// УДАЛЕНИЕ С ПОДТВЕРЖДЕНИЕМ 
 function deleteTrack(id) {
     if (confirm('Вы уверены, что хотите удалить этот трек?')) {
         tracks = tracks.filter(t => t.id !== id);
@@ -118,9 +117,7 @@ function deleteTrack(id) {
 }
 
 
-// ==========================================
-// ОТРИСОВКА И ФИЛЬТРАЦИЯ (Пункты 2, 4 ТЗ)
-// ==========================================
+// ОТРИСОВКА И ФИЛЬТРАЦИЯ 
 function renderTracks() {
     const searchTerm = searchInput.value.toLowerCase().trim();
 
@@ -128,13 +125,13 @@ function renderTracks() {
         const matchesSearch = track.name.toLowerCase().includes(searchTerm) ||
                               track.artist.toLowerCase().includes(searchTerm);
         
-        // ФИЛЬТР ПО ИЗБРАННОМУ (Пункт 4 ТЗ)
+        // ФИЛЬТР ПО ИЗБРАННОМУ 
         const matchesFavorite = !favoritesFilter.checked || track.isFavorite;
         
         return matchesSearch && matchesFavorite;
     });
 
-    // СОРТИРОВКА (Пункт 2 ТЗ)
+    // СОРТИРОВКА
     const sortBy = sortSelect.value;
     if (sortBy === 'name') {
         filtered.sort((a, b) => a.name.localeCompare(b.name));
@@ -155,7 +152,7 @@ function renderTracks() {
         const li = document.createElement('li');
         li.className = 'track-item';
 
-        // КНОПКА "ЛЮБИМЫЙ" (Пункт 4 ТЗ)
+        // КНОПКА "ЛЮБИМЫЙ" 
         const favBtn = document.createElement('button');
         favBtn.textContent = track.isFavorite ? '★' : '☆';
         favBtn.className = 'favorite-btn';
@@ -187,10 +184,7 @@ function renderTracks() {
     });
 }
 
-
-// ==========================================
-// ГЕНЕРАТОР ПЛЕЙЛИСТА (Пункты 3, 5, 7 ТЗ)
-// ==========================================
+// ГЕНЕРАТОР ПЛЕЙЛИСТА 
 function generatePlaylist() {
     const mood = playlistMoodSelect.value;
     const tracksByMood = tracks.filter(t => t.mood === mood);
@@ -198,20 +192,20 @@ function generatePlaylist() {
     dailyPlaylist.textContent = '';
     totalDurationEl.textContent = '';
 
-    // ПУНКТ ТЗ: Если треков нужного настроения меньше 5...
+    // Если треков нужного настроения меньше 5
     if (tracksByMood.length === 0) {
         playlistMessage.textContent = `Нет треков с настроением "${mood}". Добавьте треки, чтобы составить плейлист.`;
         return;
     }
 
-    // Перемешиваем копию массива (Пункт ТЗ: один и тот же трек не повторяется)
+    // Перемешиваем копию массива
     const shuffled = [...tracksByMood];
     for (let i = shuffled.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
 
-    // Берем 5 или сколько есть (Пункт ТЗ)
+    // Берем 5 или сколько есть
     const selected = shuffled.slice(0, 5);
 
     // Вывод сообщения о количестве
@@ -231,7 +225,7 @@ function generatePlaylist() {
         dailyPlaylist.appendChild(li);
     });
 
-    // ПОДСЧЕТ ОБЩЕЙ ДЛИТЕЛЬНОСТИ (Пункт 5 ТЗ)
+    // ПОДСЧЕТ ОБЩЕЙ ДЛИТЕЛЬНОСТ
     const hours = Math.floor(totalMinutes / 60);
     const minutes = totalMinutes % 60;
 
